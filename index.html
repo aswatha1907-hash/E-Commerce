@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Élan — Girls Professional Dresses</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: '#8B5CF6',
+            accent: '#FDE68A',
+            luxe: '#111827'
+          },
+          fontFamily: {
+            display: ['Inter', 'ui-sans-serif', 'system-ui']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* small extra styles */
+    body { font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial }
+    .glass { background: rgba(255,255,255,0.06); backdrop-filter: blur(6px); }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-white to-gray-50 text-gray-800">
+  <!-- APP layout: we'll simulate pages via sections and JS routing -->
+  <header class="sticky top-0 z-40 backdrop-blur glass border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <button id="logoBtn" class="flex items-center gap-3" aria-label="Go home">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-brand to-indigo-400 flex items-center justify-center text-white font-bold shadow-lg">É</div>
+          <div class="hidden md:block">
+            <div class="text-xl font-semibold">Élan</div>
+            <div class="text-xs text-gray-500">Professional Dresses — Girls</div>
+          </div>
+        </button>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-6">
+        <button data-link="home" class="navlink text-sm font-medium">Home</button>
+        <button data-link="collections" class="navlink text-sm font-medium">Collections</button>
+        <button data-link="about" class="navlink text-sm font-medium">About</button>
+        <button id="searchToggle" class="text-sm px-3 py-2 rounded-md">Search</button>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <button id="cartBtn" class="relative">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3 3h2l.4 2M7 13h10l4-8H5.4" />
+          </svg>
+          <span id="cartCount" class="absolute -top-2 -right-2 bg-brand text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">0</span>
+        </button>
+        <button id="menuToggle" class="md:hidden">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" class="max-w-7xl mx-auto px-6 py-8">
+    <!-- HOME / INDEX -->
+    <section id="page-home" class="page">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+        <div>
+          <h1 class="text-4xl md:text-5xl font-extrabold leading-tight">Luxury professional dresses for girls — where elegance meets confidence.</h1>
+          <p class="mt-4 text-gray-600 max-w-xl">Streamlined silhouettes, luxe fabrics and modern tailoring — built for interviews, presentations, and any moment they need to shine.</p>
+
+          <div class="mt-6 flex gap-4">
+            <button onclick="navigateTo('collections')" class="px-6 py-3 bg-brand text-white rounded-lg shadow-md hover:opacity-95">Shop Collections</button>
+            <button onclick="navigateTo('about')" class="px-6 py-3 border rounded-lg">Our Story</button>
+          </div>
+        </div>
+        <div class="relative">
+          <div class="rounded-2xl overflow-hidden shadow-2xl">
+            <img src="https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=a2b5f3d1d0f36a6a3f7f8b1d8d5b8f12" alt="luxury dress" class="w-full h-96 object-cover">
+          </div>
+        </div>
+      </div>
+
+      <hr class="my-10" />
+
+      <h2 class="text-2xl font-semibold mb-4">Featured Dresses</h2>
+      <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- COLLECTIONS / PRODUCTS -->
+    <section id="page-collections" class="page hidden">
+      <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-semibold">Collections</h2>
+        <div class="text-sm text-gray-500">Filter & sort coming soon</div>
+      </div>
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="collectionsGrid"></div>
+    </section>
+
+    <!-- CART PAGE -->
+    <section id="page-cart" class="page hidden">
+      <h2 class="text-2xl font-semibold mb-4">Your Cart</h2>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-2">
+          <div id="cartItems" class="space-y-4"></div>
+        </div>
+        <aside class="p-6 bg-white rounded-2xl shadow">
+          <div class="text-sm text-gray-500">Order summary</div>
+          <div id="cartSummary" class="mt-4"></div>
+          <button onclick="navigateTo('checkout')" class="mt-6 w-full py-3 bg-brand text-white rounded-lg">Proceed to Checkout</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- CHECKOUT PAGE -->
+    <section id="page-checkout" class="page hidden">
+      <h2 class="text-2xl font-semibold mb-4">Checkout</h2>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <form id="checkoutForm" class="lg:col-span-2 space-y-4 p-6 bg-white rounded-2xl shadow">
+          <div>
+            <label class="text-sm font-medium">Full name</label>
+            <input required id="name" class="w-full mt-2 p-3 border rounded-lg" placeholder="Jane Doe" />
+          </div>
+          <div>
+            <label class="text-sm font-medium">Email</label>
+            <input required type="email" id="email" class="w-full mt-2 p-3 border rounded-lg" placeholder="jane@example.com" />
+          </div>
+          <div>
+            <label class="text-sm font-medium">Shipping address</label>
+            <input required id="address" class="w-full mt-2 p-3 border rounded-lg" placeholder="123 Street, City, Country" />
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="text-sm font-medium">City</label>
+              <input required id="city" class="w-full mt-2 p-3 border rounded-lg" />
+            </div>
+            <div>
+              <label class="text-sm font-medium">Postal code</label>
+              <input required id="postal" class="w-full mt-2 p-3 border rounded-lg" />
+            </div>
+          </div>
+          <div class="mt-4">
+            <label class="text-sm font-medium">Card details (demo)</label>
+            <input required id="card" class="w-full mt-2 p-3 border rounded-lg" placeholder="4242 4242 4242 4242" />
+          </div>
+
+          <div class="mt-6">
+            <button type="submit" class="w-full py-3 bg-brand text-white rounded-lg">Place Order</button>
+          </div>
+        </form>
+
+        <aside class="p-6 bg-gray-50 rounded-2xl shadow">
+          <div class="text-sm text-gray-500">Order summary</div>
+          <div id="checkoutSummary" class="mt-4"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="page-about" class="page hidden">
+      <h2 class="text-2xl font-semibold">About Élan</h2>
+      <p class="mt-4 text-gray-600">Élan is dedicated to thoughtful design, quality tailoring and sustainable fabrics — created for young professionals who want to look polished and feel confident.</p>
+    </section>
+
+  </main>
+
+  <footer class="mt-20 border-t py-8">
+    <div class="max-w-7xl mx-auto px-6 text-center text-gray-500">© <span id="year"></span> Élan — All rights reserved.</div>
+  </footer>
+
+  <script>
+    // --- Sample product data ---
+    const PRODUCTS = [
+      { id: 'p1', title: 'Satin Peplum Blazer Dress', price: 79, size: ['XS','S','M'], img: 'https://images.unsplash.com/photo-1549032305-84bdbdb6f7f0?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=2d9b6f0b3c9d5e7f1d9f7b1f6a3d8b1b' , desc: 'Tailored peplum silhouette with satin finish.'},
+      { id: 'p2', title: 'Minimalist Sheath Dress', price: 95, size: ['XS','S','M','L'], img: 'https://images.unsplash.com/photo-1520975911061-2f55a8db6d34?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=3b1a8bf4f9e9f6c4b2a7f2d2a8c1e3a5', desc: 'Clean lines, comfortable stretch fabric.'},
+      { id: 'p3', title: 'Cropped Blazer + Skirt Set', price: 115, size: ['S','M','L'], img: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=6c2c9bd5f4b7a3d9ea2a7c1b0d9f5e2f', desc: 'Two-piece set, modern professional.'},
+      { id: 'p4', title: 'Wrap Midi Dress', price: 69, size: ['XS','S','M','L'], img: 'https://images.unsplash.com/photo-1520975911061-2f55a8db6d34?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=3b1a8bf4f9e9f6c4b2a7f2d2a8c1e3a5', desc: 'Elegant wrap with supportive lining.'},
+      { id: 'p5', title: 'Pleated A-line Dress', price: 85, size: ['XS','S','M'], img: 'https://images.unsplash.com/photo-1520975911061-2f55a8db6d34?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=3b1a8bf4f9e9f6c4b2a7f2d2a8c1e3a5', desc: 'Feminine pleats with structured waist.'},
+      { id: 'p6', title: 'Tailored Shirt Dress', price: 72, size: ['XS','S','M','L'], img: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=a2b5f3d1d0f36a6a3f7f8b1d8d5b8f12', desc: 'Versatile shirt dress with belt.'}
+    ];
+
+    // --- Basic client-side routing ---
+    const pages = Array.from(document.querySelectorAll('.page'));
+    function showPage(id) {
+      pages.forEach(p => p.id === `page-${id}` ? p.classList.remove('hidden') : p.classList.add('hidden'));
+      window.scrollTo({top:0, behavior:'smooth'});
+      renderCartCount();
+      renderCartSummary();
+      renderCheckoutSummary();
+    }
+    function navigateTo(route){
+      if(route === 'home') showPage('home');
+      else if(route === 'collections') showPage('collections');
+      else if(route === 'cart') showPage('cart');
+      else if(route === 'checkout') showPage('checkout');
+      else if(route === 'about') showPage('about');
+    }
+
+    // logo home
+    document.getElementById('logoBtn').addEventListener('click', ()=> navigateTo('home'));
+
+    // nav links
+    document.querySelectorAll('.navlink').forEach(b=> b.addEventListener('click', (e)=> navigateTo(e.target.dataset.link || 'home')));
+
+    // small mobile menu
+    document.getElementById('menuToggle').addEventListener('click', ()=>{
+      alert('Mobile menu — expandable. Use desktop nav for demo.');
+    });
+
+    // render products grid
+    function renderGrid(){
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = '';
+      PRODUCTS.forEach(p=>{
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl overflow-hidden shadow hover:shadow-lg transition';
+        card.innerHTML = `
+          <img src="${p.img}" class="w-full h-56 object-cover" alt="${p.title}">
+          <div class="p-4">
+            <div class="flex items-start justify-between">
+              <div>
+                <div class="font-semibold">${p.title}</div>
+                <div class="text-sm text-gray-500 mt-1">${p.desc}</div>
+              </div>
+              <div class="text-lg font-bold">₹${p.price}</div>
+            </div>
+            <div class="mt-4 flex items-center justify-between">
+              <button class="addBtn px-4 py-2 rounded-lg border" data-id="${p.id}">Add</button>
+              <button class="viewBtn text-sm underline" data-id="${p.id}">Quick view</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      // collections grid same content for demo
+      const colGrid = document.getElementById('collectionsGrid'); colGrid.innerHTML = grid.innerHTML;
+
+      // wire add buttons
+      document.querySelectorAll('.addBtn').forEach(b=> b.addEventListener('click', ()=> addToCart(b.dataset.id)));
+      document.querySelectorAll('.viewBtn').forEach(b=> b.addEventListener('click', ()=> openQuickView(b.dataset.id)));
+    }
+
+    // cart state persisted to localStorage
+    function getCart(){
+      return JSON.parse(localStorage.getItem('elan_cart') || '[]');
+    }
+    function saveCart(cart){ localStorage.setItem('elan_cart', JSON.stringify(cart)); }
+
+    function addToCart(id){
+      const cart = getCart();
+      const found = cart.find(i=>i.id===id);
+      if(found){ found.qty += 1; }
+      else { cart.push({ id, qty:1, size: PRODUCTS.find(p=>p.id===id).size[0] }); }
+      saveCart(cart);
+      renderCartCount();
+      alert('Added to cart');
+    }
+
+    function renderCartCount(){
+      const cart = getCart();
+      const count = cart.reduce((s,i)=> s + i.qty, 0);
+      document.getElementById('cartCount').innerText = count;
+    }
+
+    function openQuickView(id){
+      const p = PRODUCTS.find(x=>x.id===id);
+      const html = `\n        ${p.title}\n\n\nPrice: ₹${p.price}\n\n${p.desc}\n\nSelect size: ${p.size.join(', ')}\n\n(Use Add on the grid)`;
+      alert(html);
+    }
+
+    // render cart page items
+    function renderCartItems(){
+      const cart = getCart();
+      const container = document.getElementById('cartItems');
+      container.innerHTML = '';
+      if(cart.length === 0){ container.innerHTML = '<div class="p-6 bg-white rounded-2xl text-center">Your cart is empty. <button class="text-brand underline" onclick="navigateTo(\'home\')">Shop now</button></div>'; return; }
+      cart.forEach(item=>{
+        const p = PRODUCTS.find(x=>x.id===item.id);
+        const el = document.createElement('div');
+        el.className = 'p-4 bg-white rounded-2xl flex items-center gap-4';
+        el.innerHTML = `
+          <img src="${p.img}" class="w-28 h-28 object-cover rounded-lg">
+          <div class="flex-1">
+            <div class="font-semibold">${p.title}</div>
+            <div class="text-sm text-gray-500 mt-1">Size: <select data-id="${item.id}" class="sizeSel border px-2 py-1 rounded">${p.size.map(s=>`<option ${s===item.size? 'selected':''}>${s}</option>`).join('')}</select></div>
+            <div class="mt-2 flex items-center gap-2">
+              <button class="qtyBtn px-3 py-1 border" data-action="dec" data-id="${item.id}">-</button>
+              <div class="px-3">${item.qty}</div>
+              <button class="qtyBtn px-3 py-1 border" data-action="inc" data-id="${item.id}">+</button>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="font-bold">₹${p.price * item.qty}</div>
+            <button class="removeBtn text-sm text-red-500 mt-2" data-id="${item.id}">Remove</button>
+          </div>
+        `;
+        container.appendChild(el);
+      });
+
+      // hooks
+      document.querySelectorAll('.qtyBtn').forEach(b=> b.addEventListener('click', (e)=>{
+        const id = e.target.dataset.id; const action = e.target.dataset.action; const cart = getCart(); const it = cart.find(x=>x.id===id);
+        if(action==='inc') it.qty +=1; else it.qty = Math.max(1, it.qty -1);
+        saveCart(cart); renderCartItems(); renderCartCount(); renderCartSummary(); renderCheckoutSummary();
+      }));
+      document.querySelectorAll('.removeBtn').forEach(b=> b.addEventListener('click', (e)=>{
+        const id = e.target.dataset.id; let cart = getCart(); cart = cart.filter(x=> x.id !== id); saveCart(cart); renderCartItems(); renderCartCount(); renderCartSummary(); renderCheckoutSummary();
+      }));
+      document.querySelectorAll('.sizeSel').forEach(s=> s.addEventListener('change', (e)=>{
+        const id = e.target.dataset.id; const cart = getCart(); const it = cart.find(x=> x.id===id); it.size = e.target.value; saveCart(cart); renderCartItems();
+      }));
+    }
+
+    function renderCartSummary(){
+      const cart = getCart();
+      const summary = document.getElementById('cartSummary');
+      if(!summary) return;
+      if(cart.length === 0) { summary.innerHTML = '<div class="text-gray-500">No items</div>'; return; }
+      let subtotal = 0;
+      cart.forEach(i=> { const p = PRODUCTS.find(x=>x.id===i.id); subtotal += p.price * i.qty; });
+      const shipping = subtotal > 200 ? 0 : 25;
+      const total = subtotal + shipping;
+      summary.innerHTML = `
+        <div class="flex justify-between"><div>Subtotal</div><div>₹${subtotal}</div></div>
+        <div class="flex justify-between mt-2 text-sm text-gray-500"><div>Shipping</div><div>₹${shipping}</div></div>
+        <div class="flex justify-between mt-4 font-bold"><div>Total</div><div>₹${total}</div></div>
+      `;
+    }
+
+    function renderCheckoutSummary(){
+      const cart = getCart();
+      const el = document.getElementById('checkoutSummary');
+      if(!el) return;
+      if(cart.length === 0){ el.innerHTML = '<div class="text-gray-500">No items in cart</div>'; return; }
+      let html = '';
+      let subtotal = 0;
+      cart.forEach(i=>{ const p = PRODUCTS.find(x=>x.id===i.id); subtotal += p.price * i.qty; html += `<div class="flex justify-between items-center py-2"><div>${p.title} x${i.qty}</div><div>₹${p.price * i.qty}</div></div>`; });
+      const shipping = subtotal > 200 ? 0 : 25; const total = subtotal + shipping;
+      html += `<hr class='my-2' /><div class="flex justify-between font-bold"> <div>Subtotal</div><div>₹${subtotal}</div></div>`;
+      html += `<div class="flex justify-between text-sm text-gray-500 mt-1"> <div>Shipping</div><div>₹${shipping}</div></div>`;
+      html += `<div class="flex justify-between font-extrabold text-lg mt-4"> <div>Total</div><div>₹${total}</div></div>`;
+      el.innerHTML = html;
+    }
+
+    // checkout submit
+    document.getElementById('checkoutForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const cart = getCart();
+      if(cart.length === 0){ alert('Cart is empty'); navigateTo('home'); return; }
+      // simple demo flow
+      const name = document.getElementById('name').value;
+      alert(`Thanks ${name}! Your order for ${cart.length} distinct item(s) has been placed (demo).`);
+      localStorage.removeItem('elan_cart');
+      renderCartCount(); renderCartItems(); renderCartSummary(); renderCheckoutSummary(); navigateTo('home');
+    });
+
+    // init
+    document.getElementById('year').innerText = new Date().getFullYear();
+    renderGrid(); renderCartCount(); renderCartSummary();
+
+    // show home initially
+    showPage('home');
+
+    // header cart button opens cart page
+    document.getElementById('cartBtn').addEventListener('click', ()=> { navigateTo('cart'); renderCartItems(); });
+
+  </script>
+</body>
+</html>
